@@ -1,10 +1,13 @@
 <!DOCTYPE html>
+<!-- Sillage. Copyright 2026 IdeaBloomLab. All rights reserved. No copying, resale or reuse without written permission. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sillage perfume</title>
-<meta name="claude:search" content="Landing page for Sillage, a fictional perfume. A glass bottle bends the giant word behind it; scrolling plays a day on the skin as the liquid drops and the page turns from rose to citrus to oxblood. Includes an hour-by-hour scent chart and three bottle sizes. Portfolio concept, fragrance product site.">
+<meta name="author" content="IdeaBloomLab">
+<meta name="copyright" content="© 2026 IdeaBloomLab. All rights reserved.">
+<meta name="claude:search" content="Landing page for Sillage, a fictional perfume. A glass bottle bends the giant word behind it; scrolling plays a day on the skin as the liquid drops and the page turns from rose to citrus to oxblood. Includes a live making-of scene with rose petals, an hour-by-hour scent chart, three bottle sizes and an about page for IdeaBloomLab, the studio that made it.">
 <meta name="description" content="Sillage, a perfume that changes from bergamot to rose to oud over one day.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -13,6 +16,7 @@
 </head>
 <body>
 
+<div id="home">
 <!-- HERO + ONE DAY ON THE SKIN: one pinned scene -->
 <div class="pin" id="top">
   <header class="hero">
@@ -26,6 +30,7 @@
         <li><a href="#meaning">The name</a></li>
         <li><a href="#hours">Hour by hour</a></li>
         <li><a href="#bottle">Bottle</a></li>
+        <li><a href="#about">About us</a></li>
       </ul>
       <a class="button" href="#sample">Order a sample</a>
       <button class="burger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="menu"><i></i><i></i></button>
@@ -71,17 +76,23 @@
   </div>
 </section>
 
-<!-- MAKING -->
-<section class="making">
-  <div class="wrap">
-    <figure>
-      <div class="photo photo--petals"><img src="images/petals.jpg" alt="Freshly picked damask rose petals, seen from very close"></div>
-      <figcaption><strong>Picked before sunrise</strong> Damask roses lose much of their oil once the sun is on them, so the harvest is over by mid-morning.</figcaption>
-    </figure>
-    <figure>
-      <div class="photo photo--resin"><img src="images/resin.jpg" alt="Dark amber resin on a piece of oud wood"></div>
-      <figcaption><strong>Aged in the dark</strong> The finished blend rests for eight weeks before it is filtered and bottled by hand.</figcaption>
-    </figure>
+<!-- MAKING: one live scene from harvest to resting room -->
+<section class="making" id="making" aria-label="How it is made">
+  <canvas class="making__stage" aria-hidden="true"></canvas>
+  <div class="making__copy">
+    <div class="step on"><h2>Picked before sunrise</h2><p>Damask roses lose much of their oil once the sun is on them, so the harvest is over by mid-morning.</p></div>
+    <div class="step"><h2>Four tonnes become one kilo</h2><p>That is roughly how many petals it takes to distil a kilo of rose oil. A few drops of it go into each bottle.</p></div>
+    <div class="step"><h2>Aged in the dark</h2><p>The finished blend rests for eight weeks. It deepens from honey to amber before it is filtered by hand.</p></div>
+  </div>
+  <p class="making__read" aria-hidden="true"><b>4:30</b><span>in the rose field</span></p>
+  <p class="making__hint" aria-hidden="true">Drag the bottle to turn it</p>
+  <div class="making__bar">
+    <button class="play" type="button" aria-label="Pause the scene"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path class="i-pause" d="M5 3h3.4v14H5zM11.6 3H15v14h-3.4z"/><path class="i-play" d="M5 2.6 17 10 5 17.4z"/></svg></button>
+    <div class="making__track">
+      <label class="sr" for="making-time">From harvest to finished perfume</label>
+      <input id="making-time" type="range" min="0" max="2" step="0.01" value="0">
+      <div class="making__stops"><button type="button">Harvest</button><button type="button">Distil</button><button type="button">Rest</button></div>
+    </div>
   </div>
 </section>
 
@@ -106,6 +117,42 @@
 </section>
 
 </main>
+</div>
+
+<!-- ABOUT US: opens at #about in place of the home view -->
+<main class="about" id="about" hidden>
+  <header class="about__bar">
+    <a class="brand" href="#top">Sillage</a>
+    <a class="button" href="#top">Back to the perfume</a>
+  </header>
+  <div class="about__intro">
+    <div class="about__copy">
+      <h1 tabindex="-1">IdeaBloomLab makes websites you can pick up and turn around.</h1>
+      <p>Sillage is one of ours. The perfume does not exist. We built it to show what a product page can do when the product is allowed to move.</p>
+      <p>Everything you just dragged, poured and scrolled through is drawn live in the browser. There is no video on the site.</p>
+    </div>
+    <figure class="about__photo">
+      <div><img src="images/profile.jpg" alt="The founder of IdeaBloomLab, smiling with arms crossed, in glasses, a dark suit and a blue shirt" width="1200" height="1622"></div>
+      <figcaption>Founder, IdeaBloomLab</figcaption>
+    </figure>
+  </div>
+  <div class="about__ways">
+    <div class="wrap">
+      <h2>How we design</h2>
+      <ul>
+        <li><h3>One object, shown properly</h3><p>Each site has a single thing worth remembering. The rest of the page stays quiet so you can look at it.</p></li>
+        <li><h3>Movement that answers you</h3><p>The bottle turns because you turned it. If something moves without you, you can pause it.</p></li>
+        <li><h3>Good without the show</h3><p>The site also works on a phone, from a keyboard, and with motion switched off.</p></li>
+      </ul>
+    </div>
+  </div>
+  <div class="about__rights">
+    <div class="wrap">
+      <h2>Owned by IdeaBloomLab</h2>
+      <p>© 2026 IdeaBloomLab. All rights reserved. The design, code, text and images on this site may not be copied, resold or reused without written permission from IdeaBloomLab.</p>
+    </div>
+  </div>
+</main>
 
 <!-- FOOTER -->
 <footer class="foot" id="sample">
@@ -125,8 +172,9 @@
         <li><a href="#meaning">The name</a></li>
         <li><a href="#hours">Hour by hour</a></li>
         <li><a href="#bottle">Bottle</a></li>
+        <li><a href="#about">About us</a></li>
       </ul>
-      <p>A design concept. The perfume, its figures and its prices are fictional.</p>
+      <p>© 2026 IdeaBloomLab. All rights reserved. The perfume and its prices are fictional.</p>
     </div>
   </div>
 </footer>

@@ -1,3 +1,4 @@
+/* Sillage. Copyright 2026 IdeaBloomLab. All rights reserved. */
 (() => {
   const $ = (s) => document.querySelector(s);
   const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
@@ -16,12 +17,32 @@
   menu.addEventListener('click', (e) => { if (e.target.closest('a')) setMenu(false); });
   addEventListener('keydown', (e) => { if (e.key === 'Escape') setMenu(false); });
 
-  // The day plays inside the pinned scene, so its link scrolls to a point in the pin.
-  document.querySelectorAll('a[href="#day"]').forEach((a) => a.addEventListener('click', (e) => {
-    if (calm.matches) return;
-    e.preventDefault();
-    scrollTo({ top: pin.offsetTop + (pin.offsetHeight - innerHeight) * .3 });
-  }));
+  /* ---------- Home and About us ---------- */
+  const home = $('#home'), about = $('#about');
+  let wake = () => {};
+  const show = (isAbout) => {
+    if (about.hidden !== isAbout) return;
+    about.hidden = !isAbout; home.hidden = isAbout;
+    document.title = isAbout ? 'About IdeaBloomLab' : 'Sillage perfume';
+    scrollTo({ top: 0, behavior: 'instant' });
+    if (isAbout) about.querySelector('h1').focus({ preventScroll: true }); else wake();
+  };
+  const toDay = (behavior) => scrollTo({ top: pin.offsetTop + (pin.offsetHeight - innerHeight) * .3, behavior });
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('a[href^="#"]'); if (!a) return;
+    const id = a.hash.slice(1);
+    if (id === 'sample') return; // the footer belongs to both views
+    show(id === 'about');
+    // The day plays inside the pinned scene, so its link scrolls to a point in the pin.
+    if (id === 'day' && !calm.matches) { e.preventDefault(); toDay('smooth'); }
+  });
+  addEventListener('hashchange', () => { if (location.hash !== '#sample') show(location.hash === '#about'); });
+  if (location.hash === '#about') show(true);
+  const photo = $('.about__photo');
+  about.addEventListener('pointermove', (e) => {
+    photo.style.setProperty('--tx', (e.clientX / innerWidth * 2 - 1).toFixed(3));
+    photo.style.setProperty('--ty', (e.clientY / innerHeight * 2 - 1).toFixed(3));
+  });
 
   // An image that has not been added yet leaves the drawn surface behind it on show.
   document.querySelectorAll('.photo img').forEach((img) => {
@@ -85,8 +106,8 @@
   const FRAG = `
 precision highp float;
 uniform vec2 uRes; uniform vec3 uTop, uLow, uInk, uSoak; uniform vec4 uTurn; // turn y, turn x, slosh, light
-uniform float uLevel, uScale, uLift, uWordW, uRows, uFade, uTime; uniform vec2 uCell;
-uniform sampler2D uWords, uLabel;
+uniform float uLevel, uScale, uWordW, uRows, uFade, uTime, uAirHalf; uniform vec2 uCell, uLift;
+uniform sampler2D uWords, uLabel, uAir;
 const float BACK = -2.1;
 mat3 spin; vec3 lift;
 
@@ -125,7 +146,7 @@ vec3 wall(vec2 p){
   vec3 c = mix(uLow, uTop, smoothstep(-2.6, 2.6, p.y + p.x * .25));
   c += .07 * exp(-dot(p - vec2(-1.2 + uTurn.w, .9), p - vec2(-1.2 + uTurn.w, .9)) * .22);
   // Soft shadow, with a warm pool of light where the liquid focuses it
-  vec2 s = (p - vec2(.75 - uTurn.w * .5, -.62 + uLift)) / uScale;
+  vec2 s = (p - vec2(.75 - uTurn.w * .5 + uLift.x * 1.3, -.62 + uLift.y)) / uScale;
   float d = length(max(abs(s) - vec2(.62, .85), 0.));
   c *= 1. - .3 * (1. - smoothstep(0., .95, d));
   c += uSoak * uTop * .28 * exp(-dot(s - vec2(.1, -.35), s - vec2(.1, -.35)) * 2.6);
@@ -143,7 +164,13 @@ vec3 behind(vec3 o, vec3 d, vec2 bend){ // o, d in world space
   if (d.z > -.06) return studio(d);
   vec2 p = o.xy + d.xy * (BACK - o.z) / d.z;
   if (dot(p, p) > 60.) return studio(d);
-  vec3 c = wall(p), w = vec3(word(p + bend), word(p), word(p - bend));
+  vec3 c = wall(p);
+  if (uAirHalf > 0.) { // drifting petals
+    vec2 q = p / vec2(uAirHalf, 3.);
+    if (abs(q.x) < 1. && abs(q.y) < 1.) { vec4 s = texture2D(uAir, q * vec2(.5, -.5) + .5); c = c * (1. - s.a) + s.rgb; }
+    return c;
+  }
+  vec3 w = vec3(word(p + bend), word(p), word(p - bend));
   return mix(c, uInk, w);
 }
 
@@ -168,6 +195,7 @@ vec3 through(vec3 p, vec3 d, vec3 d0){
     if (dot(r, r) < .01) { d = reflect(d, n); p += n * .006; tint *= .97; continue; }
     d = r; p -= n * .007; m = next;
     if (next < .5) { vec3 wd = spin * d; vec3 c = behind(spin * p * uScale + lift, wd, (wd.xy - d0.xy) * .035);
+      if (i > 1) c = min(c, uTop * 1.15 + .12); // keep deep reflections from sparkling
       return tint * mix(c, mix(uLow, uTop, .6), i > 3 ? .7 : 0.); }
   }
   return tint * mix(uLow, uTop, .55); // light that rattles around the corners settles to a soft tone
@@ -178,7 +206,7 @@ void main(){
   vec3 o = vec3(0., 0., 7.), d = normalize(vec3(uv * .33, -1.));
   float cy = cos(uTurn.x), sy = sin(uTurn.x), cx = cos(uTurn.y), sx = sin(uTurn.y);
   spin = mat3(cy, 0., -sy, 0., 1., 0., sy, 0., cy) * mat3(1., 0., 0., 0., cx, sx, 0., -sx, cx);
-  lift = vec3(0., uLift, 0.);
+  lift = vec3(uLift, 0.);
   vec3 col = behind(o, d, vec2(0.));
   vec3 lo = (o - lift) * spin / uScale, ld = d * spin; // into the bottle's own space
   float t = 7. / uScale - 1.7, q = 1.; bool hit = false;
@@ -262,14 +290,14 @@ void main(){
   const lerp3 = (x, y, t) => x.map((v, i) => mix(v, y[i], t));
 
   const acts = [...document.querySelectorAll('.act')], clockText = $('.clock b'), hero = $('.hero');
-  let W = 1, H = 1, quality = 1, vis = true, p = 0, last = 0, slow = 0, mx = 0, my = 0, gx = 0, gy = 0, slosh = 0, spinV = 0;
+  let queued = false, W = 1, H = 1, quality = 1, vis = true, p = 0, last = 0, slow = 0, mx = 0, my = 0, gx = 0, gy = 0, slosh = 0, spinV = 0;
 
   const paint = (s) => {
     gl.viewport(0, 0, s.w, s.h);
     gl.uniform2f(U.uRes, s.w, s.h);
     gl.uniform3fv(U.uTop, s.a); gl.uniform3fv(U.uLow, s.b); gl.uniform3fv(U.uInk, s.c); gl.uniform3fv(U.uSoak, s.soak);
     gl.uniform4f(U.uTurn, s.ry, s.rx, s.slosh, s.light);
-    gl.uniform1f(U.uLevel, s.level); gl.uniform1f(U.uScale, s.scale); gl.uniform1f(U.uLift, s.lift);
+    gl.uniform1f(U.uLevel, s.level); gl.uniform1f(U.uScale, s.scale); gl.uniform2f(U.uLift, s.x || 0, s.lift);
     gl.uniform1f(U.uWordW, s.wordW); gl.uniform1f(U.uRows, s.rows); gl.uniform1f(U.uFade, s.fade); gl.uniform1f(U.uTime, s.time);
     gl.uniform2f(U.uCell, s.from, s.to);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -316,33 +344,149 @@ void main(){
     size(); frame(performance.now());
   };
 
-  // Until the two close-up photos exist, the shader makes its own close-ups of the bottle.
-  const closeUp = (sel, n, turn, lift, w, h) => {
-    const box = $(sel), img = box.querySelector('img');
-    if (img.complete && img.naturalWidth) return;
-    const c = document.createElement('canvas'), s = states[n];
-    c.width = canvas.width = w; c.height = canvas.height = h;
-    paint({ w, h, a: s.a, b: s.b, c: s.c, soak: s.soak, ry: turn, rx: .16, slosh: .03, light: .2, level: n === 2 ? -.12 : -.42, scale: 2.5, lift, wordW: 6.4, rows: 1, fade: 0, time: 0, from: n, to: n });
-    c.getContext('2d').drawImage(canvas, 0, 0);
-    box.prepend(c);
+  /* ---------- Making: harvest, distil, rest ----------
+     The same bottle and shader. Petals are drawn to a small canvas that hangs behind the glass,
+     so they bend through it like the words do. */
+  const making = $('.making'), stage = $('.making__stage'), sx = stage.getContext('2d');
+  const range = $('#making-time'), play = $('.play'), steps = [...document.querySelectorAll('.step')], stops = [...document.querySelectorAll('.making__stops button')];
+  const readNum = $('.making__read b'), readText = $('.making__read span');
+  const airC = document.createElement('canvas'), air = airC.getContext('2d'); airC.width = 1024; airC.height = 512;
+  gl.activeTexture(gl.TEXTURE2);
+  const airTex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, airTex);
+  [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]].forEach(([k, v]) => gl.texParameteri(gl.TEXTURE_2D, k, v));
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, airC);
+  gl.uniform1i(U.uAir, 2);
+
+  const petal = (light, deep, soft) => {
+    const c = document.createElement('canvas'); c.width = c.height = 160;
+    const x = c.getContext('2d'), g = x.createRadialGradient(80, 146, 6, 80, 66, 100);
+    g.addColorStop(0, '#f6dcae'); g.addColorStop(.16, deep); g.addColorStop(.72, light); g.addColorStop(1, '#ffe9e4');
+    x.fillStyle = g; x.beginPath(); x.moveTo(80, 150);
+    x.bezierCurveTo(34, 132, 4, 74, 26, 34); x.bezierCurveTo(42, 4, 70, 8, 86, 15); x.bezierCurveTo(108, 6, 132, 16, 140, 44); x.bezierCurveTo(152, 84, 122, 134, 80, 150); x.fill();
+    x.globalCompositeOperation = 'source-atop';
+    const h = x.createLinearGradient(20, 20, 140, 120); h.addColorStop(0, 'rgba(255,255,255,.42)'); h.addColorStop(.45, 'rgba(255,255,255,0)'); h.addColorStop(1, 'rgba(70,0,24,.42)');
+    x.fillStyle = h; x.fillRect(0, 0, 160, 160);
+    x.strokeStyle = 'rgba(120,10,45,.13)'; x.lineWidth = 1.6;
+    for (let i = -3; i < 4; i++) { x.beginPath(); x.moveTo(80, 148); x.quadraticCurveTo(80 + i * 26, 90, 80 + i * 17, 24); x.stroke(); }
+    if (!soft) return c;
+    const s = document.createElement('canvas'); s.width = s.height = 160; // out of focus: many faint copies spread over a disc
+    const y = s.getContext('2d'); y.globalCompositeOperation = 'lighter'; y.globalAlpha = 1 / 25;
+    for (let i = 0; i < 25; i++) { const a = i * 2.4, q = Math.sqrt(i / 25) * 19; y.drawImage(c, 22 + Math.cos(a) * q, 22 + Math.sin(a) * q, 116, 116); }
+    return s;
   };
+  const kinds = [['#ec7f95', '#a8203f'], ['#f5a3ad', '#c43d5c'], ['#d9536f', '#8c1734']];
+  const sharp = kinds.map(([a, b]) => petal(a, b)), blurry = kinds.map(([a, b]) => petal(a, b, true));
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const edge = (i) => i % 2 ? rnd(-1.12, -.8) : rnd(.86, 1.1); // close petals keep to the sides, clear of the bottle
+  const petals = Array.from({ length: 54 }, (_, i) => ({ i, near: i > 48, k: i % 3, x: i > 48 ? edge(i) : rnd(-1, 1), y: rnd(-3.4, 3.4), s: i > 48 ? rnd(.9, 1.5) : rnd(.24, .62), r: rnd(0, 7), f: rnd(0, 7), vx: 0, vy: 0, w: rnd(.6, 1.4) }));
+
+  // Scene keys: harvest, distil, rest
+  const keys = [
+    { a: hex('#3d1b3a'), b: hex('#b5544f'), soak: [.03, .3, 1.1] },
+    { a: hex('#b23e5b'), b: hex('#701a38'), soak: [.03, .3, 1.1] },
+    { a: hex('#8a4a3a'), b: hex('#2a0d10'), soak: [.04, .42, 1.5] },
+  ];
+  const label = hex('#ffe9e2');
+  let mt = 0, goal = null, playing = !calm.matches, seen = false, turn = -.5, turnV = 0, drag = null, px = 9, py = 9, pvx = 0, pvy = 0, tilt = 0, dirty = true;
+
+  const setStep = () => {
+    const i = mt < .5 ? 0 : mt < 1.5 ? 1 : 2;
+    steps.forEach((el, n) => el.classList.toggle('on', n === i));
+    stops.forEach((el, n) => n === i ? el.setAttribute('aria-current', 'step') : el.removeAttribute('aria-current'));
+    if (i === 0) { const m = 270 + Math.round(mt / .5 * 110); readNum.textContent = `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`; readText.textContent = 'in the rose field'; }
+    else if (i === 1) { readNum.textContent = `${Math.round(clamp((mt - .5) / .9) * 100)}%`; readText.textContent = 'filled'; }
+    else { readNum.textContent = `Week ${Math.max(1, Math.round((mt - 1.5) / .5 * 8))}`; readText.textContent = 'in the resting room'; }
+    range.value = mt; range.style.setProperty('--done', mt / 2 * 100 + '%');
+    range.setAttribute('aria-valuetext', `${stops[i].textContent}: ${readNum.textContent} ${readText.textContent}`);
+  };
+  const setPlay = (on) => { playing = on; play.classList.toggle('paused', !on); play.setAttribute('aria-label', on ? 'Pause the scene' : 'Play the scene'); };
+  play.addEventListener('click', () => { goal = null; if (!playing && mt >= 2) mt = 0; setPlay(!playing); });
+  range.addEventListener('input', () => { mt = +range.value; goal = null; setPlay(false); setStep(); dirty = true; });
+  stops.forEach((el, i) => el.addEventListener('click', () => { setPlay(false); goal = [.12, 1.4, 2][i]; if (calm.matches) { mt = goal; goal = null; setStep(); } dirty = true; }));
+  setPlay(playing); setStep();
+
+  stage.addEventListener('pointerdown', (e) => { drag = e.clientX; stage.setPointerCapture(e.pointerId); });
+  stage.addEventListener('pointermove', (e) => {
+    const r = stage.getBoundingClientRect(), nx = ((e.clientX - r.left) / r.width * 2 - 1) * 3 * r.width / r.height, ny = (1 - (e.clientY - r.top) / r.height * 2) * 3;
+    if (px < 9) { pvx = clamp(nx - px, -.5, .5); pvy = clamp(ny - py, -.5, .5); }
+    px = nx; py = ny;
+    if (drag !== null) { turnV = (e.clientX - drag) * .008; turn += turnV; drag = e.clientX; making.classList.add('turned'); dirty = true; }
+  });
+  ['pointerup', 'pointercancel'].forEach((t) => stage.addEventListener(t, () => { drag = null; }));
+  stage.addEventListener('pointerleave', () => { if (drag === null) px = py = 9; });
+
+  const makingFrame = (time, dt) => {
+    const still = calm.matches, sec = dt / 1000;
+    if (playing) { mt += sec / 8; if (mt >= 2) { mt = 2; setPlay(false); } setStep(); }
+    else if (goal !== null) { mt += (goal - mt) * (1 - Math.exp(-sec * 2.6)); if (Math.abs(goal - mt) < .004) { mt = goal; goal = null; } setStep(); }
+    if (drag === null) { turn += turnV; turnV *= Math.exp(-sec * 2.4); if (!still) turn += sec * .1; } else turnV *= .8;
+    tilt += (clamp(-turnV * 3, -.3, .3) - tilt) * .1;
+
+    const cw = stage.clientWidth, ch = stage.clientHeight, r = Math.min(Math.max(1.1, Math.min(devicePixelRatio || 1, 1.5)) * quality, 1900 / cw);
+    const w = Math.max(2, Math.round(cw * r)), h = Math.max(2, Math.round(ch * r)), aspect = w / h, tall = aspect < 1 || cw <= 760, half = 3 * aspect;
+    const bx = tall ? 0 : Math.min(aspect * .85, 1.35), by = tall ? .72 : .1, scale = tall ? Math.min(.88, aspect * 1.35) : 1.2;
+    if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+    if (stage.width !== w || stage.height !== h) { stage.width = w; stage.height = h; }
+
+    // Petals fall, are pushed by the pointer, and are drawn in to the bottle while it fills.
+    const many = 1 - ease(1.05, 1.45, mt), pull = ease(.4, .75, mt) * many, nx = bx * 1.3, ny = by * 1.3 + 1.35 * scale;
+    const move = (q) => {
+      const wx = q.x * half, dx = nx - wx, dy = ny - q.y, d = Math.hypot(dx, dy) + .001;
+      let ax = Math.sin(time * .0006 * q.w + q.f) * .35, ay = -.5 * q.w - q.vy * .9;
+      if (!q.near) { ax += (dx / d * 2.6 + dy / d * 1.5) * pull; ay += (dy / d * 2.9 - dx / d * 1.5) * pull; }
+      const gxx = wx - px, gyy = q.y - py, g = Math.exp(-(gxx * gxx + gyy * gyy) * .9);
+      q.vx += (ax - q.vx * .9) * sec + pvx * g * 1.1; q.vy += ay * sec + pvy * g * 1.1;
+      q.x += q.vx * sec / half; q.y += q.vy * sec; q.r += (q.vx * .9 + .25) * sec; q.f += sec * q.w * 1.3;
+      q.in = q.near ? 1 : mix(1, clamp((d - .1) / 1.1), pull);
+      if (q.y < -3.7 || q.x < -1.25 || q.x > 1.25 || (pull > .3 && d < .22 && !q.near)) { q.x = q.near ? edge(q.i) : rnd(-1.1, 1.1); q.y = pull > .3 ? rnd(-3.4, 3.6) : 3.6; q.vx = q.vy = 0; q.in = 0; q.born = time; }
+    };
+    const put = (c, q, W2, H2, sprite) => {
+      const s = q.s * H2 / 6 * q.in, a = Math.min(1, (time - (q.born || -9999)) / 700) * many * (q.near ? .9 : 1 - .72 * (tall ? ease(-.1, -.7, q.y) : ease(.02, -.2, q.x) * ease(2, 1.3, Math.abs(q.y)))); if (s < .5 || a <= 0) return;
+      c.save(); c.globalAlpha = a; c.translate((q.x + 1) / 2 * W2, (3 - q.y) / 6 * H2); if (c === air) c.scale(W2 / H2 / aspect, 1);
+      c.rotate(q.r); c.scale(1, .28 + .72 * Math.abs(Math.cos(q.f))); c.drawImage(sprite, -s, -s, s * 2, s * 2); c.restore();
+    };
+    air.clearRect(0, 0, 1024, 512);
+    petals.forEach((q) => { if (still) q.in = q.in ?? 1; else move(q); if (!q.near) put(air, q, 1024, 512, sharp[q.k]); });
+    pvx *= .8; pvy *= .8;
+    gl.activeTexture(gl.TEXTURE2); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+    gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, airC);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+
+    const dawn = ease(0, .5, mt), one = ease(.4, .8, mt), two = ease(1.3, 1.75, mt), age = ease(1.45, 2, mt);
+    const A = keys[0], B = keys[1], C = keys[2], sky = lerp3(A.b, hex('#d0705c'), dawn * .5);
+    gl.uniform1f(U.uAirHalf, half);
+    paint({
+      w, h, a: lerp3(lerp3(A.a, B.a, one), C.a, two), b: lerp3(lerp3(sky, B.b, one), C.b, two), c: label, soak: lerp3(B.soak, C.soak, age),
+      ry: turn, rx: .07 + Math.sin(time * .0004) * (still ? 0 : .03), slosh: tilt + Math.sin(time * .0013) * (still ? 0 : .02 + .05 * one * many), light: Math.sin(time * .0003) * (still ? 0 : .6),
+      level: mix(-1.06, .34, clamp((mt - .5) / .9)), scale, lift: by, x: bx, wordW: 1, rows: 1, fade: 0, time: 0, from: 7, to: 7,
+    });
+    gl.uniform1f(U.uAirHalf, 0);
+    sx.drawImage(canvas, 0, 0);
+    if (!tall) petals.forEach((q) => { if (q.near) put(sx, q, w, h, blurry[q.k]); });
+  };
+  new IntersectionObserver(([e]) => { seen = e.isIntersecting; dirty = true; if (!seen) wake(); }, { rootMargin: '80px' }).observe(stage);
 
   addEventListener('pointermove', (e) => { mx = e.clientX / innerWidth * 2 - 1; my = e.clientY / innerHeight * 2 - 1; }, { passive: true });
   document.documentElement.addEventListener('pointerleave', () => { mx = my = 0; });
   addEventListener('resize', size);
-  new IntersectionObserver(([e]) => { vis = e.isIntersecting; last = 0; }).observe(canvas);
+  new IntersectionObserver(([e]) => { vis = e.isIntersecting; last = 0; if (vis) wake(); }).observe(canvas);
+  wake = () => { if (!home.hidden) { size(); queued = false; } };
 
   // If a device cannot keep up, draw fewer pixels rather than fewer frames.
-  let queued = false;
   const loop = (t) => {
     requestAnimationFrame(loop);
-    if (!vis || document.hidden) { last = 0; return; }
-    if (calm.matches) { if (!queued) { queued = true; frame(0); } return; }
-    if (last) { slow = mix(slow, t - last, .08); if (slow > 26 && quality > .5) { quality = Math.max(.5, quality * .85); slow = 16; size(); } }
-    last = t; frame(t);
+    if (home.hidden || document.hidden || !(vis || seen)) { last = 0; return; }
+    if (calm.matches) {
+      if (vis && !queued) { queued = true; frame(0); }
+      if (seen && !vis && (dirty || drag !== null)) { dirty = false; makingFrame(0, 0); }
+      return;
+    }
+    if (last) { slow = mix(slow, t - last, .08); if (slow > 26 && quality > .5) { quality = Math.max(.5, quality * .85); slow = 16; if (vis) size(); } }
+    const dt = last ? Math.min(60, t - last) : 16; last = t;
+    if (vis) frame(t); else makingFrame(t, dt);
   };
-  addEventListener('resize', () => { queued = false; });
+  addEventListener('resize', () => { queued = false; dirty = true; });
   calm.addEventListener('change', () => { queued = false; });
-  const start = () => { document.documentElement.classList.add('glass-on'); paintWords(); size(); closeUp('.photo--petals', 2, -.62, .7, 1200, 960); closeUp('.photo--resin', 3, .5, 1.1, 880, 1100); snap('50'); requestAnimationFrame(loop); };
+  const start = () => { document.documentElement.classList.add('glass-on'); paintWords(); size(); snap('50'); requestAnimationFrame(loop); };
   Promise.all([document.fonts.load('500 200px "Bodoni Moda"', 'Sillage'), document.fonts.load('500 34px "Hanken Grotesk"', 'Eau')]).then(start, start);
 })();
