@@ -6,7 +6,7 @@
 ![WebGL](https://img.shields.io/badge/WebGL-990000?style=flat-square&logo=webgl&logoColor=white)
 ![Dependencies](https://img.shields.io/badge/dependencies-none-4a1020?style=flat-square)
 ![Build](https://img.shields.io/badge/build%20step-none-b8405c?style=flat-square)
-[![License: MIT](https://img.shields.io/badge/license-MIT-2ea44f?style=flat-square)](LICENSE)
+[![License: All rights reserved](https://img.shields.io/badge/license-all%20rights%20reserved-4a1020?style=flat-square)](LICENSE)
 
 A landing page for a fictional perfume, with a real-time glass bottle that bends the word behind it.
 
@@ -20,15 +20,19 @@ Scrolling plays one day on the skin. The word behind the bottle dissolves like s
 | :---: | :---: | :---: |
 | ![Bergamot scene](docs/bergamot.jpg) | ![Rose scene](docs/rose.jpg) | ![Oud scene](docs/oud.jpg) |
 
+![The making scene, with rose petals drifting behind the filling bottle](docs/making.jpg)
+
 ## Features
 
 - **Ray-traced glass.** A WebGL fragment shader follows each ray through the glass and liquid, then on to the word behind.
 - **Scroll-driven story.** One pinned scene controls the text, colours, liquid level and clock.
 - **Pointer response.** The bottle turns with the pointer and the liquid tips as it moves.
 - **Hour by hour chart.** A draggable timeline lights up and names the notes present at any hour.
+- **Live making scene.** Rose petals fall and bend through the glass while the bottle fills and the blend deepens to amber. Drag to turn the bottle, or use the play button, slider and step buttons.
 - **Bottle sizes.** Choosing 30, 50 or 100 ml updates the bottle, prices and duration.
+- **About view.** The IdeaBloomLab page opens at `#about` and works with the browser back button.
 - **Responsive layout.** Longer words stack three times behind the bottle on portrait screens.
-- **Reduced motion.** The scene stands still and the story reads as ordinary text.
+- **Reduced motion.** The scenes stand still and the story reads as ordinary text.
 - **Adaptive quality.** Render resolution drops on slower devices to protect the frame rate.
 
 ## Getting started
@@ -55,19 +59,17 @@ Then visit `http://localhost:8000`. The fonts load from Google Fonts, so an inte
 ├── index.html    Page markup and content
 ├── styles.css    Layout, theme and responsive rules
 ├── main.js       Page controls, scroll scene and WebGL shader
+├── images/       Portrait and optional photography
 ├── docs/         README screenshots
-└── LICENSE       MIT license
+└── LICENSE       Copyright notice and terms
 ```
 
-## Optional images
+## Images
 
-Add these files to an `images` folder beside `index.html` to use photography. Without them, the page draws its own surfaces.
-
-| File | Section |
-| --- | --- |
-| `wake.jpg` | The name |
-| `petals.jpg` | Making, first figure |
-| `resin.jpg` | Making, second figure |
+| File | Section | Required |
+| --- | --- | --- |
+| `images/profile.jpg` | About us portrait | Yes |
+| `images/wake.jpg` | The name | No, the page draws its own surface without it |
 
 ## Customisation
 
@@ -76,6 +78,7 @@ Add these files to an `images` folder beside `index.html` to use photography. Wi
 | Scent notes, hours and colours | `notes` |
 | Sizes, prices and duration | `sizes` |
 | Scene colours and liquid level | `states` |
+| Making scene colours | `keys` |
 
 ## Disclaimer
 
@@ -83,7 +86,7 @@ This is a design concept. The perfume, its figures and its prices are fictional,
 
 ## License
 
-Released under the [MIT License](LICENSE).
+© 2026 IdeaBloomLab. All rights reserved. The source is published for viewing only and may not be copied, resold or reused without written permission. See [LICENSE](LICENSE).
 
 ## Author
 
