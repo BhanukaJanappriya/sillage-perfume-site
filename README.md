@@ -6,6 +6,7 @@
 ![WebGL](https://img.shields.io/badge/WebGL-990000?style=flat-square&logo=webgl&logoColor=white)
 ![Dependencies](https://img.shields.io/badge/dependencies-none-4a1020?style=flat-square)
 ![Build](https://img.shields.io/badge/build%20step-none-b8405c?style=flat-square)
+[![License: MIT](https://img.shields.io/badge/license-MIT-2ea44f?style=flat-square)](LICENSE)
 
 A landing page for a fictional perfume, with a real-time glass bottle that bends the word behind it.
 
@@ -54,7 +55,8 @@ Then visit `http://localhost:8000`. The fonts load from Google Fonts, so an inte
 ├── index.html    Page markup and content
 ├── styles.css    Layout, theme and responsive rules
 ├── main.js       Page controls, scroll scene and WebGL shader
-└── docs/         README screenshots
+├── docs/         README screenshots
+└── LICENSE       MIT license
 ```
 
 ## Optional images
@@ -78,6 +80,10 @@ Add these files to an `images` folder beside `index.html` to use photography. Wi
 ## Disclaimer
 
 This is a design concept. The perfume, its figures and its prices are fictional, and the email form does not send anything.
+
+## License
+
+Released under the [MIT License](LICENSE).
 
 ## Author
 
