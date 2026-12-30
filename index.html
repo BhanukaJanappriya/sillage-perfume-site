@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sillage perfume</title>
+<meta name="claude:search" content="Landing page for Sillage, a fictional perfume. A glass bottle bends the giant word behind it; scrolling plays a day on the skin as the liquid drops and the page turns from rose to citrus to oxblood. Includes an hour-by-hour scent chart and three bottle sizes. Portfolio concept, fragrance product site.">
+<meta name="description" content="Sillage, a perfume that changes from bergamot to rose to oud over one day.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:wght@400..800&family=Hanken+Grotesk:wght@400..600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- HERO + ONE DAY ON THE SKIN: one pinned scene -->
+<div class="pin" id="top">
+  <header class="hero">
+    <div class="still" aria-hidden="true">Sillage</div>
+    <canvas class="glass" aria-hidden="true"></canvas>
+
+    <nav class="nav" aria-label="Main">
+      <a class="brand" href="#top">Sillage</a>
+      <ul id="menu">
+        <li><a href="#day">One day</a></li>
+        <li><a href="#meaning">The name</a></li>
+        <li><a href="#hours">Hour by hour</a></li>
+        <li><a href="#bottle">Bottle</a></li>
+      </ul>
+      <a class="button" href="#sample">Order a sample</a>
+      <button class="burger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="menu"><i></i><i></i></button>
+    </nav>
+
+    <h1 class="sr">Sillage, a perfume in three movements</h1>
+    <div class="acts" id="day">
+      <div class="act"><p>One perfume that smells of three things, depending on when you meet it.</p></div>
+      <section class="act"><h2>Bergamot, for the first twenty minutes</h2><p>Bright, green and gone before you have found your keys.</p></section>
+      <section class="act"><h2>Damask rose, until the evening</h2><p>Warmed by the skin, with iris and a little black pepper underneath.</p></section>
+      <section class="act"><h2>Oud, still there in the morning</h2><p>Smoke, resin and dry wood on the collar of yesterday’s shirt.</p></section>
+    </div>
+    <p class="clock" aria-hidden="true"><b>0:00</b><span>hours on the skin</span></p>
+  </header>
+</div>
+
+<main>
+
+<!-- THE NAME -->
+<section class="meaning" id="meaning">
+  <div class="photo photo--silk"><img src="images/wake.jpg" alt="The wake of a boat crossing dark red water at dusk"></div>
+  <div class="wrap">
+    <h2>Sillage is French for the wake a boat leaves on water.</h2>
+    <p>In perfume it means the trail that stays in a room after someone has walked out of it. We built this one backwards, starting with what remains.</p>
+  </div>
+</section>
+
+<!-- HOUR BY HOUR -->
+<section class="hours" id="hours">
+  <div class="wrap">
+    <div class="hours__head">
+      <h2>What you smell, hour by hour</h2>
+      <p id="present">After 3 hours</p>
+    </div>
+    <div class="chart">
+      <ul id="bars"></ul>
+      <div class="chart__scrub">
+        <label class="sr" for="hour">Hours after spraying</label>
+        <input id="hour" type="range" min="0" max="24" step="0.25" value="3">
+        <div class="chart__axis" aria-hidden="true"><span>Spray</span><span>6 h</span><span>12 h</span><span>18 h</span><span>24 h</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MAKING -->
+<section class="making">
+  <div class="wrap">
+    <figure>
+      <div class="photo photo--petals"><img src="images/petals.jpg" alt="Freshly picked damask rose petals, seen from very close"></div>
+      <figcaption><strong>Picked before sunrise</strong> Damask roses lose much of their oil once the sun is on them, so the harvest is over by mid-morning.</figcaption>
+    </figure>
+    <figure>
+      <div class="photo photo--resin"><img src="images/resin.jpg" alt="Dark amber resin on a piece of oud wood"></div>
+      <figcaption><strong>Aged in the dark</strong> The finished blend rests for eight weeks before it is filtered and bottled by hand.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- BOTTLE -->
+<section class="bottle" id="bottle">
+  <canvas id="sizeView" width="1100" height="1100" role="img" aria-label="Sillage bottle, 50 millilitres"></canvas>
+  <div class="bottle__copy">
+    <h2>Buy the bottle once. Refill it after that.</h2>
+    <fieldset>
+      <legend>Size</legend>
+      <label><input type="radio" name="size" value="30"><span>30 ml</span></label>
+      <label><input type="radio" name="size" value="50" checked><span>50 ml</span></label>
+      <label><input type="radio" name="size" value="100"><span>100 ml</span></label>
+    </fieldset>
+    <dl>
+      <div><dt>Bottle</dt><dd id="price">€140</dd></div>
+      <div><dt>Refill</dt><dd id="refill">€92</dd></div>
+      <div><dt>Lasts about</dt><dd id="lasts">4 months at four sprays a day</dd></div>
+    </dl>
+    <a class="button" href="#sample">Order a sample first</a>
+  </div>
+</section>
+
+</main>
+
+<!-- FOOTER -->
+<footer class="foot" id="sample">
+  <div class="wrap">
+    <div class="foot__main">
+      <h2>Wear it for a day before you decide.</h2>
+      <form class="sample">
+        <label for="email">Email</label>
+        <div><input id="email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required><button type="submit">Order a sample</button></div>
+        <p role="status">A 2 ml vial, enough for one full day.</p>
+      </form>
+    </div>
+    <div class="foot__end">
+      <a class="brand" href="#top">Sillage</a>
+      <ul>
+        <li><a href="#day">One day</a></li>
+        <li><a href="#meaning">The name</a></li>
+        <li><a href="#hours">Hour by hour</a></li>
+        <li><a href="#bottle">Bottle</a></li>
+      </ul>
+      <p>A design concept. The perfume, its figures and its prices are fictional.</p>
+    </div>
+  </div>
+</footer>
+
+<script src="main.js"></script>
+</body>
+</html>
